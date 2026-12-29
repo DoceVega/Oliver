@@ -46,7 +46,8 @@ TimelineView::TimelineView(Qt::Alignment vertical_alignment, QWidget *parent) :
   show_beam_cursor_(false),
   connected_track_list_(nullptr),
   transition_overlay_out_(nullptr),
-  transition_overlay_in_(nullptr)
+  transition_overlay_in_(nullptr),
+  recording_overlay_(false)
 {
   Q_ASSERT(vertical_alignment == Qt::AlignTop || vertical_alignment == Qt::AlignBottom);
   setAlignment(Qt::AlignLeft | vertical_alignment);

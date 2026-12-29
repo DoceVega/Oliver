@@ -480,7 +480,10 @@ void NodeViewItem::ReadjustAllEdges()
 {
   foreach (NodeViewEdge* edge, edges_) {
     if (NodeViewItem *to_item = edge->to_item()) {
-      static_cast<NodeViewItem*>(to_item->parentItem())->UpdateFlowDirectionOfInputItem(to_item);
+      // Top-level items are parented to a NodeViewContext, not a NodeViewItem
+      if (NodeViewItem *parent = dynamic_cast<NodeViewItem*>(to_item->parentItem())) {
+        parent->UpdateFlowDirectionOfInputItem(to_item);
+      }
     }
 
     edge->Adjust();

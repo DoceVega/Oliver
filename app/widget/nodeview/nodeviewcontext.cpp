@@ -22,7 +22,10 @@ namespace olive {
 
 NodeViewContext::NodeViewContext(Node *context, QGraphicsItem *item) :
   super(item),
-  context_(context)
+  context_(context),
+  flow_dir_(NodeViewCommon::kLeftToRight),
+  curved_edges_(true),
+  last_titlebar_height_(0)
 {
   Block *block = dynamic_cast<Block*>(context_);
   if (block && block->track() && block->track()->sequence()) {

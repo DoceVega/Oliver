@@ -73,13 +73,14 @@ RenderManager::RenderManager(QObject *parent) :
 RenderManager::~RenderManager()
 {
   if (context_) {
-    delete shader_cache_;
-    delete decoder_cache_;
-
+    // Stop the threads before freeing the caches they use
     for (RenderThread *rt : render_threads_) {
       rt->quit();
       rt->wait();
     }
+
+    delete shader_cache_;
+    delete decoder_cache_;
 
     context_->PostDestroy();
     delete context_;
