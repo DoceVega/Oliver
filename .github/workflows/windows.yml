@@ -1,0 +1,51 @@
+name: Oliver Windows
+
+on:
+  push:
+    branches: [oliver-fixes]
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - uses: jwlawson/actions-setup-cmake@v2
+        with:
+          cmake-version: '3.27.x'
+      - uses: ilammy/msvc-dev-cmd@v1
+      - name: Dependencies
+        shell: bash
+        working-directory: ${{ runner.workspace }}
+        run: |
+          for u in dependencies/releases/download/continuous/olive-dep-win32-Release.tar.gz \
+                   crashpad/releases/download/continuous/crashpad-win32-RelWithDebInfo.tar.gz; do
+            curl -fLOSs --retry 3 https://github.com/olive-editor/$u
+            tar xzf "${u##*/}"
+          done
+          echo "$(pwd -W)/install" >> $GITHUB_PATH
+          echo "$(pwd -W)/install/bin" >> $GITHUB_PATH
+          echo "$(pwd -W)/install/crashpad" >> $GITHUB_PATH
+      - name: Build
+        shell: bash
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo
+          cmake --build build
+      - name: Package
+        shell: bash
+        run: |
+          mkdir pkg
+          cp build/app/olive-editor.exe build/app/olive-editor.pdb pkg
+          cp build/app/crashhandler/olive-crashhandler.exe pkg || true
+          windeployqt --no-angle pkg/olive-editor.exe
+          [ -f pkg/olive-crashhandler.exe ] && windeployqt --no-angle pkg/olive-crashhandler.exe
+          D=$(cygpath "${{ runner.workspace }}")/install
+          cp $D/bin/*.dll pkg
+          cp $D/crashpad/out/Default/crashpad_handler.exe $D/bin/minidump_stackwalk.exe pkg || true
+          touch pkg/portable
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Oliver-Windows
+          path: pkg
