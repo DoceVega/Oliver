@@ -200,8 +200,9 @@ bool RenderTask::Render(ColorManager* manager,
 
       }
 
-      delete watcher;
+      // Belongs to watcher_thread, which may still be inside its signal handler
       running_watchers_.removeOne(watcher);
+      watcher->deleteLater();
 
       finished_watcher_mutex_.lock();
     }

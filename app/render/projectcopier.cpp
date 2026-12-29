@@ -155,9 +155,6 @@ void ProjectCopier::DoNodeRemove(Node *node)
   // Find our copy and remove it
   Node* copy = copy_map_.take(node);
 
-  // Disconnect from node's caches
-  emit RemovedNode(node);
-
   // Remove from created list
   created_nodes_.removeOne(copy);
 
@@ -233,6 +230,9 @@ void ProjectCopier::QueueNodeAdd(Node *node)
 
 void ProjectCopier::QueueNodeRemove(Node *node)
 {
+  // Announce now, while the node is certainly still alive. The queue may be processed much later.
+  emit RemovedNode(node);
+
   graph_update_queue_.push_back({QueuedJob::kNodeRemoved, node, NodeInput(), nullptr, QString(), QString()});
   UpdateGraphChangeValue();
 }

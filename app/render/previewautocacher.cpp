@@ -174,7 +174,8 @@ void PreviewAutoCacher::AudioRendered()
     Node *node = copier_->GetOriginal(QtUtils::ValueToPtr<Node>(watcher->property("node")));
 
     if (watcher->HasResult() && node) {
-      if (PlaybackCache *cache = QtUtils::ValueToPtr<PlaybackCache>(watcher->property("cache"))) {
+      PlaybackCache *cache = QtUtils::ValueToPtr<PlaybackCache>(watcher->property("cache"));
+      if (cache && audio_cache_data_.contains(cache)) {
         AudioCacheData &d = audio_cache_data_[cache];
 
         JobTime watcher_job_time = watcher->property("job").value<JobTime>();
@@ -252,7 +253,7 @@ void PreviewAutoCacher::VideoRendered()
           rational time = watcher->property("time").value<rational>();
           JobTime job = watcher->property("job").value<JobTime>();
 
-          if (video_cache_data_.value(cache).job_tracker.isCurrent(time, job)) {
+          if (video_cache_data_.contains(cache) && video_cache_data_.value(cache).job_tracker.isCurrent(time, job)) {
             cache->ValidateTime(time);
           }
         }
@@ -339,6 +340,14 @@ void PreviewAutoCacher::DisconnectFromNodeCache(Node *node)
              &PlaybackCache::CancelAll,
              this,
              &PreviewAutoCacher::CancelForCache);
+
+  // Forget queued work that points at this node or its caches
+  pending_video_jobs_.remove_if([node](const VideoJob &j){ return j.node == node; });
+  pending_audio_jobs_.remove_if([node](const AudioJob &j){ return j.node == node; });
+  video_cache_data_.remove(node->video_frame_cache());
+  video_cache_data_.remove(node->thumbnail_cache());
+  audio_cache_data_.remove(node->audio_playback_cache());
+  audio_cache_data_.remove(node->waveform_cache());
 }
 
 void PreviewAutoCacher::CancelQueuedSingleFrameRender()

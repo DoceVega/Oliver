@@ -22,6 +22,7 @@
 #define RENDERTICKET_H
 
 #include <QDateTime>
+#include <atomic>
 #include <QMutex>
 #include <QWaitCondition>
 
@@ -158,6 +159,9 @@ signals:
 
 private:
   RenderTicketPtr ticket_;
+
+  // Guarantees Finished() is emitted only once per watcher
+  std::atomic_bool finished_emitted_{false};
 
 private slots:
   void TicketFinished();

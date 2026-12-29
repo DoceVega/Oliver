@@ -203,6 +203,10 @@ void PolygonGenerator::UpdateGizmoPositions(const NodeValueRow &row, const NodeG
   int pts_sz = InputArraySize(kPointsInput);
   if (!points.empty()) {
     for (int i=0; i<pts_sz; i++) {
+      if (!points.count(i)) {
+        continue;
+      }
+
       const Bezier &pt = points.at(i).toBezier();
 
       Imath::V2d main = pt.to_vec() + half_res;
@@ -257,16 +261,22 @@ QPainterPath PolygonGenerator::GeneratePath(const NodeValueArray &points, int si
 {
   QPainterPath path;
 
+  // Walk the elements that exist: at() throws if the array and `size` disagree
+  Q_UNUSED(size)
+
   if (!points.empty()) {
-    const Bezier &first_pt = points.at(0).toBezier();
+    const Bezier first_pt = points.begin()->second.toBezier();
     Imath::V2d v = first_pt.to_vec();
     path.moveTo(QPointF(v.x, v.y));
 
-    for (int i=1; i<size; i++) {
-      AddPointToPath(&path, points.at(i-1).toBezier(), points.at(i).toBezier());
+    Bezier previous = first_pt;
+    for (auto it=std::next(points.begin()); it!=points.end(); it++) {
+      const Bezier current = it->second.toBezier();
+      AddPointToPath(&path, previous, current);
+      previous = current;
     }
 
-    AddPointToPath(&path, points.at(size-1).toBezier(), first_pt);
+    AddPointToPath(&path, previous, first_pt);
   }
 
   return path;

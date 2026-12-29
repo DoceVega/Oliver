@@ -203,6 +203,11 @@ bool ExportTask::Run()
 
 bool ExportTask::FrameDownloaded(FramePtr f, const rational &time)
 {
+  if (!f) {
+    SetError(tr("Failed to render the frame at %1 seconds").arg(time.toDouble()));
+    return false;
+  }
+
   rational actual_time = time - export_range_.in();
 
   time_map_.insert(actual_time, f);

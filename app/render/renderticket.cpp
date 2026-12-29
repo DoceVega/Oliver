@@ -203,6 +203,12 @@ void RenderTicketWatcher::Cancel()
 
 void RenderTicketWatcher::TicketFinished()
 {
+  // SetTicket() and the ticket's own signal can both get here if the ticket finishes while being
+  // attached. A second emission would make receivers delete this watcher twice.
+  if (finished_emitted_.exchange(true)) {
+    return;
+  }
+
   emit Finished(this);
 }
 
