@@ -81,6 +81,10 @@ public:
     kTileDistort,
     kSwirlDistort,
     kMulticamNode,
+    kOscillatorNode,
+    kCombineVectorNode,
+    kDuplicatorNode,
+    kColorAdjustNode,
 
     // Count value
     kInternalNodeCount

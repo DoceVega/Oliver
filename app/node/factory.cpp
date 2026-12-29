@@ -34,6 +34,7 @@
 #include "distort/cornerpin/cornerpindistortnode.h"
 #include "distort/crop/cropdistortnode.h"
 #include "distort/flip/flipdistortnode.h"
+#include "motion/motionnodes.h"
 #include "distort/mask/mask.h"
 #include "distort/ripple/rippledistortnode.h"
 #include "distort/swirl/swirldistortnode.h"
@@ -307,6 +308,14 @@ Node *NodeFactory::CreateFromFactoryIndex(const NodeFactory::InternalID &id)
     return new SwirlDistortNode();
   case kRippleDistort:
     return new RippleDistortNode();
+  case kOscillatorNode:
+    return new OscillatorNode();
+  case kCombineVectorNode:
+    return new CombineVectorNode();
+  case kDuplicatorNode:
+    return new DuplicatorNode();
+  case kColorAdjustNode:
+    return new ColorAdjustNode();
   case kMulticamNode:
     return new MultiCamNode();
 
